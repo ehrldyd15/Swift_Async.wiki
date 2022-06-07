@@ -105,8 +105,6 @@ subscribe(on:)은 지정된 global queue에서 upstream을 subscribe하므로..
 
 ### 참고자료
 
-https://www.youtube.com/watch?v=StU9EpsvWyM
-
 https://zeddios.tistory.com/972?category=842493
 
 https://www.vadimbulavin.com/understanding-schedulers-in-swift-combine-framework/
