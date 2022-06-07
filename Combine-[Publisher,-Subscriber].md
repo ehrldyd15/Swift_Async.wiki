@@ -330,6 +330,4 @@ apple에서 만들어준 sink를 쓰도록하자..
 
 ### 참고 자료
 
-https://www.youtube.com/watch?v=StU9EpsvWyM
-
 https://zeddios.tistory.com/925
