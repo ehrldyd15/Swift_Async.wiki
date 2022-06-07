@@ -156,12 +156,177 @@ TEST와 TEST2 까지만 출력이 된다.
 
 ### 2. subscriber에게 publisher가 element를 생성했음을 알림
 
+        class TESTSubscriber: Subscriber {
+            typealias Input = String
+            typealias Failure = Never
+            
+            func receive(subscription: Subscription) {
+                print("구독 시작")
+                subscription.request(.max(2)) // 2개 까지.
+            }
+            
+            func receive(_ input: String) -> Subscribers.Demand {
+                print("\(input)") ✅ 
+                
+                return .none
+            }
+            
+            func receive(completion: Subscribers.Completion<Never>) {
+                print("완료", completion)
+            }
+        }
 
+print("\(input)")에서 TEST와 TEST2가 출력됐다.
 
+return은 1번에서 본
 
+<img width="987" alt="스크린샷 2022-06-07 오전 11 51 16" src="https://user-images.githubusercontent.com/46097621/172285676-187c3e14-4155-4d4c-94e8-c25a1b7c3399.png">
 
+Subscribers.Demand이다.
 
+이 리턴값도 unlimited, max, none(no elements. max(0)과 같음)과 같이 될 수 있다.
 
+        class TESTSubscriber: Subscriber {
+            typealias Input = String
+            typealias Failure = Never
+
+            func receive(subscription: Subscription) { ✅ // 1번
+                print("구독 시작")
+                subscription.request(.max(1)) ✅
+            }
+
+            func receive(_ input: String) -> Subscribers.Demand { ✅ // 2번
+                print("\(input)")
+
+                return .max(2) ✅
+            }
+
+            func receive(completion: Subscribers.Completion<Never>) { ✅ // 3번
+                print("완료", completion)
+            }
+        }
+
+        let publisher = ["TEST", "TEST2", "TEST3", "TEST4", "TEST5"].publisher
+        publisher.subscribe(TESTSubscriber())
+
+        // 구독 시작
+        // TEST
+        // TEST2
+        // TEST3
+        // TEST4
+        // TEST5
+        // 완료
+
+1번에서 max(1)로 주고 2번에서 max(2)로 줬는데 왜 완료까지 출력이 되냐.. (궁금)
+
+        class TESTSubscriber: Subscriber {
+            typealias Input = String
+            typealias Failure = Never
+
+            func receive(subscription: Subscription) {
+                print("구독 시작")
+                subscription.request(.max(1))
+            }
+
+            func receive(_ input: String) -> Subscribers.Demand {
+                print("\(input)")
+                
+            ✅ switch input {
+                case "TEST":
+                    return .max(2)
+                default:
+                    return .none
+                } ✅
+            }
+
+            func receive(completion: Subscribers.Completion<Never>) {
+                print("완료", completion)
+            }
+        }
+
+        let publisher = ["TEST", "TEST2", "TEST3", "TEST4", "TEST5"].publisher
+        publisher.subscribe(TESTSubscriber())
+
+        // 구독 시작
+        // TEST
+        // TEST2
+        // TEST3
+        // TEST4
+        // TEST5
+        // 완료
+
+위 receive(_:)메소드에서 subscriber의 demand를 동적으로 조절이 가능한데
+
+새로운 demand는 1번에서 request로 줬던 demand + receive(_:)에서 리턴한 demand이다.
+ 
+바로 합이다.
+
+첫번째 값 = TEST가 들어오면 max(2)를 리턴한다.
+
+그러면?
+
+1번에서의 demand = 1
+
+2번에서의 demand = 2
+
+1 + 2 = 3
+
+다음은 TEST2가 들어올건데 TEST가 아니니 none으로 리턴될 것이고 
+
+        // 구독 시작
+        // TEST
+        // TEST2
+        // TEST3
+
+위 처럼 출력될 것이다.
+
+1번에서 max(1)을 주고 2번에서 max(2)를 리턴했는데 
+
+        // 구독 시작
+        // TEST
+        // TEST2
+        // TEST3
+        // TEST4
+        // TEST5
+        // 완료
+
+이렇게 전부 다 출력되는 이유는 
+ 
+1 + 2 + 2 + 2... 이렇게 Demand가 계속 누적되어 전부다 출력 가능하다.
+
+### 3. subscriber에게 publisher가 정상적으로 또는 오류로 publish를 완료했음을 알림
+
+        class TESTSubscriber: Subscriber {
+            typealias Input = String
+            typealias Failure = Never
+
+            func receive(subscription: Subscription) {
+                print("구독 시작")
+                subscription.request(.unlimited)
+            }
+
+            func receive(_ input: String) -> Subscribers.Demand {
+                print("\(input)")
+                
+                return .none
+            }
+
+            func receive(completion: Subscribers.Completion<Never>) { ✅
+                print("완료", completion)
+            }
+        }
+
+그냥 완료다.. 
+
+![스크린샷 2022-06-07 오후 12 41 13](https://user-images.githubusercontent.com/46097621/172291095-54d3dd0c-06f4-49fa-be78-b55ca507dbd8.png)
+
+위와 같이 Publisher와 Subscriber간의 통신이 이루지는것같다.
+
+## 결론
+
+그러나 이와같이 subscriber를 만들 수 있으나 ...
+
+apple에서 만들어준 sink를 쓰도록하자..
 
 ### 참고 자료
 
