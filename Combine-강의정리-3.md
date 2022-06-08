@@ -13,9 +13,11 @@ search바에 텍스트를 입력하면 테이블뷰가 갱신되는 프로젝트
         
         private lazy var searchController: UISearchController = {
             let searchController = UISearchController()
+
             searchController.obscuresBackgroundDuringPresentation = false
             searchController.searchBar.tintColor = .black
             searchController.searchBar.searchTextField.accessibilityIdentifier = "mySearvhBarTextField"
+
             return searchController
         }()
         
