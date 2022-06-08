@@ -29,8 +29,8 @@ search바에 텍스트를 입력하면 테이블뷰가 갱신되는 프로젝트
             self.navigationItem.searchController = searchController
             searchController.isActive = true
             
-            searchController.searchBar.searchTextField
-                .myDebounceSearchPublisher
+            searchController.searchBar.searchTextField ✅
+                .myDebounceSearchPublisher 
                 .sink(receiveValue: { (receivedValue) in
                     print("receivedValue: \(receivedValue)")
                 }).store(in: &mySubscription) ✅
