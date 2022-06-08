@@ -6,6 +6,9 @@ search바에 텍스트를 입력하면 테이블뷰가 갱신되는 프로젝트
 
 텍스트가 모두 입력되고나서 1초 후 결과를 출력하는 기능을 UIKit Combine을 통하여 구현해보자
 
+    import UIKit
+    import Combine
+
     class ViewController: UIViewController {
         
         private lazy var searchController: UISearchController = {
