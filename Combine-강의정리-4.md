@@ -286,7 +286,6 @@ todos.count가 200보다 작으면 Posts 호출하고 200보다 많으면 Users 
         }
         
         static func fetchUsers() -> AnyPublisher<[User], Error> {
-            print("ApiService - fetchUsers ")
             return URLSession.shared.dataTaskPublisher(for: API.fetchUsers.url)
                 .map { $0.data }
                 .decode(type: [User].self, decoder: JSONDecoder())
