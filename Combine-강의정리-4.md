@@ -309,7 +309,7 @@ todos.count가 200보다 작으면 Posts 호출하고 200보다 많으면 Users 
             shouldFetchPosts
                 .filter { $0 == true } ✅
                 .flatMap { _ in
-                    return ApiService.fetchPosts()
+                    return ApiService.fetchPosts() ✅
                 }.sink { completion in
                     switch completion {
                     case .failure(let err):
@@ -324,7 +324,7 @@ todos.count가 200보다 작으면 Posts 호출하고 200보다 많으면 Users 
             shouldFetchPosts
                 .filter { $0 != true } ✅
                 .flatMap { _ in
-                    return ApiService.fetchUsers()
+                    return ApiService.fetchUsers() ✅
                 }.sink { completion in
                     switch completion {
                     case .failure(let err):
